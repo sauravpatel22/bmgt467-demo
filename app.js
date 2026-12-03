@@ -81,6 +81,7 @@ document.querySelectorAll(".toggle-btn").forEach((btn) =>
     document.querySelectorAll(".toggle-btn").forEach((b) => b.classList.toggle("active", b === btn));
     $("view-traditional").classList.toggle("hidden", btn.dataset.view !== "traditional");
     $("view-improved").classList.toggle("hidden", btn.dataset.view !== "improved");
+    document.body.classList.toggle("improved", btn.dataset.view === "improved");
   })
 );
 
@@ -192,6 +193,7 @@ function renderApplications() {
     if (isUser) row.querySelector("button").addEventListener("click", () => {
       userApps = userApps.filter((x) => x !== a);
       save(); renderApplications(); renderList(); renderDetail();
+      if (window.refreshImproved) refreshImproved();
     });
     box.appendChild(row);
   });
@@ -234,6 +236,7 @@ function openApply(j) {
       <button class="btn primary" id="a-done">Done</button></div>`;
     $("a-done").addEventListener("click", closeModal);
     renderList(); renderDetail(); renderApplications();
+    if (window.refreshImproved) refreshImproved();
   });
 }
 function closeModal() { $("modal").classList.add("hidden"); }
