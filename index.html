@@ -53,7 +53,18 @@
     </main>
 
     <main id="applications" class="jb-main single hidden">
-      <h2>My Applications</h2>
+      <div class="app-header">
+        <h2>My Applications</h2>
+        <label class="sort-label">Sort by
+          <select id="app-sort">
+            <option value="date-desc">Application date (newest)</option>
+            <option value="date-asc">Application date (oldest)</option>
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="name-desc">Name (Z–A)</option>
+            <option value="status">Status</option>
+          </select>
+        </label>
+      </div>
       <div id="app-list"></div>
     </main>
 

@@ -151,8 +151,25 @@ function renderDetail() {
   if (!applied) $("apply-btn").addEventListener("click", () => openApply(j));
 }
 
+const STATUS_ORDER = ["Interview Scheduled", "Under Review", "Submitted", "Rejected", "Expired"];
+function sortedApps() {
+  const jobOf = (a) => JOBS.find((x) => x.id === a.jobId);
+  const time = (a) => new Date(a.date).getTime();
+  const rank = (a) => STATUS_ORDER.indexOf(a.status || "Submitted");
+  const byName = (a, b) => jobOf(a).company.localeCompare(jobOf(b).company) || jobOf(a).title.localeCompare(jobOf(b).title);
+  const sorts = {
+    "date-desc": (a, b) => time(b) - time(a),
+    "date-asc": (a, b) => time(a) - time(b),
+    "name-asc": byName,
+    "name-desc": (a, b) => byName(b, a),
+    "status": (a, b) => rank(a) - rank(b) || time(b) - time(a)
+  };
+  return allApps().sort(sorts[$("app-sort").value]);
+}
+$("app-sort").addEventListener("change", () => renderApplications());
+
 function renderApplications() {
-  const apps = allApps();
+  const apps = sortedApps();
   $("app-count").textContent = apps.length;
   const box = $("app-list");
   box.innerHTML = "";
