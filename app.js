@@ -58,12 +58,22 @@ const JOBS = [
 
 // ---------- State ----------
 const $ = (id) => document.getElementById(id);
-let applications = JSON.parse(localStorage.getItem("applications") || "[]");
+// Pre-seeded demo applications (2 in progress, 3 rejected, 1 expired)
+const SEED_APPS = [
+  { jobId: 6,  date: "11/10/2026", status: "Interview Scheduled", detail: "Interview with the hiring team on 12/9/2026 at 2:00 PM (virtual)." },
+  { jobId: 13, date: "11/18/2026", status: "Under Review", detail: "Your application is being reviewed by the recruiting team." },
+  { jobId: 3,  date: "10/22/2026", status: "Rejected" },
+  { jobId: 9,  date: "10/29/2026", status: "Rejected" },
+  { jobId: 1,  date: "11/2/2026",  status: "Rejected" },
+  { jobId: 15, date: "2/6/2025",   status: "Expired", detail: "This application expired after 12 months with no activity. Applications are only kept active for one year. You are welcome to submit a new application if the role is still open." }
+];
+let userApps = JSON.parse(localStorage.getItem("applications") || "[]").filter((a) => !SEED_APPS.some((s) => s.jobId === a.jobId));
+const allApps = () => SEED_APPS.concat(userApps);
 let selectedId = null;
 let filtered = JOBS.slice();
 
-const save = () => localStorage.setItem("applications", JSON.stringify(applications));
-const hasApplied = (id) => applications.some((a) => a.jobId === id);
+const save = () => localStorage.setItem("applications", JSON.stringify(userApps));
+const hasApplied = (id) => allApps().some((a) => a.jobId === id);
 
 // ---------- View toggle ----------
 document.querySelectorAll(".toggle-btn").forEach((btn) =>
@@ -142,18 +152,28 @@ function renderDetail() {
 }
 
 function renderApplications() {
-  $("app-count").textContent = applications.length;
+  const apps = allApps();
+  $("app-count").textContent = apps.length;
   const box = $("app-list");
-  if (!applications.length) { box.innerHTML = '<div class="empty">You have not applied to any jobs yet.</div>'; return; }
   box.innerHTML = "";
-  applications.forEach((a) => {
+  apps.forEach((a) => {
     const j = JOBS.find((x) => x.id === a.jobId);
+    const status = a.status || "Submitted";
+    const rejected = status === "Rejected";
+    const isUser = userApps.includes(a);
+    const cls = rejected ? "rejected" : status === "Expired" ? "expired" : status === "Submitted" ? "submitted" : "progress";
     const row = document.createElement("div");
     row.className = "app-row";
-    row.innerHTML = `<div><strong>${j.title}</strong><div class="meta">${j.company} &middot; Applied ${a.date}</div></div>
-      <button class="btn">Withdraw</button>`;
-    row.querySelector("button").addEventListener("click", () => {
-      applications = applications.filter((x) => x.jobId !== a.jobId);
+    row.innerHTML = `
+      <div class="app-top">
+        <div><strong>${j.title}</strong><div class="meta">${j.company} &middot; ${j.location} &middot; Applied ${a.date}</div></div>
+        <div class="app-side"><span class="status ${cls}">${status}</span>${isUser ? '<button class="btn">Withdraw</button>' : ""}</div>
+      </div>
+      ${rejected ? `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>
+        <p>Thank you for your interest in ${j.company}. This year, we had many qualified and talented applicants. While we appreciate your interest in ${j.company}, we have unfortunately made the tough decision to move forward in this process with other candidates. Thank you for your time.</p></div>` : ""}
+      ${a.detail ? `<div class="msg-box ${status === "Expired" ? "expired" : "info"}"><p>${a.detail}</p></div>` : ""}`;
+    if (isUser) row.querySelector("button").addEventListener("click", () => {
+      userApps = userApps.filter((x) => x !== a);
       save(); renderApplications(); renderList(); renderDetail();
     });
     box.appendChild(row);
@@ -190,7 +210,7 @@ function openApply(j) {
   $("a-cancel").addEventListener("click", closeModal);
   $("apply-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    applications.push({ jobId: j.id, name: $("a-name").value, email: $("a-email").value, date: new Date().toLocaleDateString() });
+    userApps.push({ jobId: j.id, status: "Submitted", name: $("a-name").value, email: $("a-email").value, date: new Date().toLocaleDateString() });
     save();
     $("modal-content").innerHTML = `<div class="success"><div class="check">✓</div>
       <h3>Application submitted!</h3><p>Your application to ${j.company} for ${j.title} has been sent.</p>
