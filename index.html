@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMGT467 Demo – Job Board</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="mainmenu">
+    <div class="mainmenu-title">BMGT467 Demo</div>
+    <div class="toggle" role="tablist">
+      <button id="tab-traditional" class="toggle-btn active" role="tab" data-view="traditional">Traditional</button>
+      <button id="tab-improved" class="toggle-btn" role="tab" data-view="improved">Improved</button>
+    </div>
+  </nav>
+
+  <!-- TRADITIONAL VERSION -->
+  <div id="view-traditional" class="view">
+    <header class="jb-header">
+      <div class="jb-header-inner">
+        <div class="jb-logo">Job<span>Hub</span></div>
+        <div class="jb-links">
+          <a href="#" id="link-home">Find Jobs</a>
+          <a href="#" id="link-apps">My Applications (<span id="app-count">0</span>)</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="jb-search">
+      <form id="search-form" class="jb-search-inner">
+        <input id="q" type="text" placeholder="Job title, keywords, or company">
+        <input id="loc" type="text" placeholder="City or state">
+        <select id="category">
+          <option value="">All categories</option>
+        </select>
+        <select id="type">
+          <option value="">All job types</option>
+          <option>Full-time</option>
+          <option>Internship</option>
+          <option>Contract</option>
+        </select>
+        <button type="submit" class="btn primary">Find Jobs</button>
+      </form>
+    </section>
+
+    <main id="board" class="jb-main">
+      <div class="jb-list-col">
+        <div id="results-count" class="results-count"></div>
+        <ul id="job-list" class="job-list"></ul>
+      </div>
+      <aside id="job-detail" class="jb-detail"></aside>
+    </main>
+
+    <main id="applications" class="jb-main single hidden">
+      <h2>My Applications</h2>
+      <div id="app-list"></div>
+    </main>
+
+    <footer class="jb-footer">Sample listings for demonstration only. Company names are real; the job postings are fictional.</footer>
+  </div>
+
+  <!-- IMPROVED VERSION (blank for now) -->
+  <div id="view-improved" class="view hidden"></div>
+
+  <!-- APPLY MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

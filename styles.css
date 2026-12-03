@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #2d2d2d; background: #f3f2f1; }
+.hidden { display: none !important; }
+
+/* Main menu */
+.mainmenu { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+  background: #1f2937; color: #fff; padding: 10px 24px; }
+.mainmenu-title { font-weight: bold; letter-spacing: .5px; }
+.toggle { display: flex; background: #374151; border-radius: 8px; padding: 3px; }
+.toggle-btn { border: 0; background: transparent; color: #d1d5db; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.toggle-btn.active { background: #fff; color: #1f2937; font-weight: bold; }
+
+/* Buttons */
+.btn { border: 1px solid #bbb; background: #fff; padding: 9px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.btn.primary { background: #2557a7; border-color: #2557a7; color: #fff; font-weight: bold; }
+.btn.primary:hover { background: #1b4283; }
+.btn:disabled { background: #e5e7eb; border-color: #e5e7eb; color: #6b7280; cursor: default; }
+
+/* Traditional header */
+.jb-header { background: #fff; border-bottom: 1px solid #ddd; }
+.jb-header-inner { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+.jb-logo { font-size: 26px; font-weight: bold; color: #2557a7; }
+.jb-logo span { color: #e1702f; }
+.jb-links a { margin-left: 24px; color: #2557a7; text-decoration: none; font-size: 14px; }
+.jb-links a:hover { text-decoration: underline; }
+
+.jb-search { background: #2557a7; padding: 18px 20px; }
+.jb-search-inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.jb-search-inner input, .jb-search-inner select { padding: 10px; border: 0; border-radius: 4px; font-size: 14px; }
+.jb-search-inner input { flex: 1 1 180px; }
+.jb-search-inner .btn.primary { background: #e1702f; border-color: #e1702f; }
+
+/* Layout */
+.jb-main { max-width: 1100px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start; }
+.jb-main.single { display: block; }
+.results-count { font-size: 13px; color: #666; margin-bottom: 8px; }
+.job-list { list-style: none; margin: 0; padding: 0; }
+.job-card { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 14px; margin-bottom: 10px; cursor: pointer; }
+.job-card:hover { border-color: #2557a7; }
+.job-card.selected { border-color: #2557a7; box-shadow: 0 0 0 2px #2557a7 inset; }
+.job-card h3 { margin: 0 0 4px; font-size: 16px; color: #2557a7; }
+.job-card .company { font-size: 14px; font-weight: bold; }
+.job-card .meta { font-size: 13px; color: #666; margin-top: 2px; }
+.badge { display: inline-block; font-size: 12px; background: #e8eef9; color: #2557a7; padding: 2px 8px; border-radius: 10px; margin-top: 8px; margin-right: 4px; }
+.badge.applied { background: #dcfce7; color: #166534; }
+.empty { background: #fff; padding: 30px; text-align: center; color: #666; border: 1px solid #ddd; }
+
+/* Detail */
+.jb-detail { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 24px; position: sticky; top: 70px; max-height: calc(100vh - 90px); overflow-y: auto; }
+.jb-detail h2 { margin: 0 0 6px; }
+.jb-detail .company { font-weight: bold; }
+.jb-detail .meta { color: #666; font-size: 14px; margin: 4px 0; }
+.jb-detail h4 { margin: 20px 0 6px; }
+.jb-detail ul { padding-left: 20px; margin: 0; }
+.jb-detail .btn { margin-top: 14px; }
+
+.app-row { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.jb-footer { text-align: center; font-size: 12px; color: #777; padding: 30px 20px; }
+
+/* Modal */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+.modal-box { background: #fff; border-radius: 6px; width: 100%; max-width: 480px; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 26px; cursor: pointer; }
+.modal-box h3 { margin-top: 0; }
+.modal-box label { display: block; font-size: 13px; font-weight: bold; margin: 12px 0 4px; }
+.modal-box input, .modal-box textarea { width: 100%; padding: 9px; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+.modal-actions { margin-top: 18px; display: flex; gap: 8px; justify-content: flex-end; }
+.success { text-align: center; padding: 10px 0; }
+.success .check { font-size: 44px; color: #16a34a; }
+
+@media (max-width: 800px) {
+  .jb-main { grid-template-columns: 1fr; }
+  .jb-detail { position: static; max-height: none; }
+}
