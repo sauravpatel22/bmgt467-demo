@@ -117,3 +117,63 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #2d2d2d; bac
 .pdf-btn { margin-top: 4px; }
 .resume-btn { padding: 4px 10px; font-size: 12px; }
 .next-step { margin-top: 4px; font-size: 13px; color: #444; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  html { -webkit-text-size-adjust: 100%; }
+  input, select, textarea { font-size: 16px !important; } /* stops iOS zoom-on-focus */
+  .btn, .toggle-btn, .profile-opt { min-height: 40px; }
+
+  .mainmenu { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+  .mainmenu-title { font-size: 14px; }
+  .toggle { order: 3; width: 100%; }
+  .toggle-btn { flex: 1; padding: 9px 8px; }
+  .profile-name { display: none; }
+  .profile-btn { padding: 3px 8px 3px 3px; }
+  .profile-menu { position: static; }
+  .profile-panel { position: fixed; left: 10px; right: 10px; top: 56px; width: auto; max-height: calc(100vh - 70px); overflow-y: auto; }
+
+  .jb-header-inner { padding: 10px 14px; }
+  .jb-logo { font-size: 22px; }
+  .jb-links a { margin-left: 14px; font-size: 13px; }
+  .jb-search { padding: 12px; }
+  .jb-search-inner { flex-direction: column; gap: 8px; }
+  .jb-search-inner input, .jb-search-inner select, .jb-search-inner .btn { width: 100%; flex: none; }
+  .jb-main { margin: 12px auto; padding: 0 12px; gap: 12px; }
+  .jb-detail { padding: 16px; }
+  .jb-detail .btn { width: 100%; }
+
+  .app-header { flex-direction: column; align-items: stretch; }
+  .app-tools { flex-direction: column; align-items: stretch; gap: 10px; }
+  .sort-label { display: flex; flex-direction: column; gap: 4px; }
+  .sort-label select { margin-left: 0; width: 100%; }
+  .app-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .app-side { width: 100%; justify-content: space-between; }
+  .msg-box { padding: 10px 12px; }
+  .pdf-btn { width: 100%; }
+
+  .modal { padding: 0; align-items: flex-end; }
+  .modal-box { max-width: none; max-height: 94vh; border-radius: 14px 14px 0 0; padding: 18px 14px; }
+  .modal-box.wide { max-width: none; }
+  .pdf-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pdf-frame { height: 62vh; }
+  .modal-actions .btn { flex: 1; }
+}
+
+@media (max-width: 640px) {
+  .jb-header-inner { flex-wrap: wrap; row-gap: 6px; }
+  .jb-logo { white-space: nowrap; }
+  .jb-links { white-space: nowrap; }
+  .jb-links a:first-child { margin-left: 0; }
+  .jb-search-inner { display: grid; grid-template-columns: 1fr 1fr; }
+  .jb-search-inner input#q, .jb-search-inner input#i-q, .jb-search-inner .btn { grid-column: 1 / -1; }
+  .jb-search-inner input, .jb-search-inner select { min-width: 0; padding: 10px 8px; }
+}
+
+@media (max-width: 640px) {
+  .app-header { text-align: left; }
+  .app-header h2 { font-size: 22px; }
+  .app-tools .btn { width: 100%; }
+  .app-row .meta { font-size: 13px; color: #666; margin-top: 2px; }
+  .app-row strong { font-size: 16px; }
+}
