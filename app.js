@@ -53,7 +53,10 @@ const JOBS = [
     reqs: ["Bachelor's degree", "Customer-focused attitude", "Valid driver's license"] },
   { id: 18, title: "Forensic Accounting Intern", company: "KPMG", location: "Washington, DC", category: "Accounting & Audit", type: "Internship", salary: "$30/hr", posted: "1 week ago",
     desc: "Assist investigators on fraud and dispute advisory engagements.",
-    reqs: ["Accounting major", "Rising senior", "Analytical and skeptical mindset"] }
+    reqs: ["Accounting major", "Rising senior", "Analytical and skeptical mindset"] },
+  { id: 19, title: "Marketing Associate", company: "Northstar Creative", location: "Washington, DC (Hybrid)", category: "Marketing", type: "Full-time", salary: "Salary not listed", posted: "2 weeks ago",
+    desc: "Northstar Creative is a growing marketing agency helping brands connect with audiences through creative campaigns, digital strategy and data-driven marketing. Support the planning, execution and evaluation of campaigns: build and manage social and email content, track performance and recommend improvements, run market research, and present ideas and results to internal teams and clients.",
+    reqs: ["Bachelor's degree in Marketing, Business, Communications or a related field", "Marketing experience through internships, coursework or student organizations", "Strong written and verbal communication skills", "Familiarity with social media platforms and marketing analytics", "Strong organizational skills and ability to collaborate", "Preferred: paid digital advertising, Google Analytics, Excel or dashboard experience", "Preferred: email marketing, presenting recommendations and cross-functional campaign experience"] }
 ];
 
 // ---------- State ----------
@@ -65,6 +68,7 @@ const SEED_APPS = [
   { jobId: 3,  date: "10/22/2026", status: "Rejected" },
   { jobId: 9,  date: "10/29/2026", status: "Rejected" },
   { jobId: 1,  date: "11/2/2026",  status: "Rejected" },
+  { jobId: 19, date: "10/6/2026",  status: "Rejected" },
   { jobId: 15, date: "2/6/2025",   status: "Expired", detail: "This application expired after 12 months with no activity. Applications are only kept active for one year. You are welcome to submit a new application if the role is still open." }
 ];
 let userApps = JSON.parse(localStorage.getItem("applications") || "[]").filter((a) => !SEED_APPS.some((s) => s.jobId === a.jobId));
@@ -165,7 +169,9 @@ function sortedApps() {
     "name-desc": (a, b) => byName(b, a),
     "status": (a, b) => rank(a) - rank(b) || time(b) - time(a)
   };
-  return allApps().sort(sorts[$("app-sort").value]);
+  // Demo: the Northstar Creative application is always pinned to the top
+  const pin = (a) => (a.jobId === NORTHSTAR_JOB_ID ? 0 : 1);
+  return allApps().sort((a, b) => pin(a) - pin(b) || sorts[$("app-sort").value](a, b));
 }
 $("app-sort").addEventListener("change", () => renderApplications());
 
@@ -187,10 +193,15 @@ function renderApplications() {
         <div><strong>${j.title}</strong><div class="meta">${j.company} &middot; ${j.location} &middot; Applied ${a.date}</div></div>
         <div class="app-side"><span class="status ${cls}">${status}</span>${isUser ? '<button class="btn">Withdraw</button>' : ""}</div>
       </div>
-      ${rejected ? `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>
-        <p>Thank you for your interest in ${j.company}. This year, we had many qualified and talented applicants. While we appreciate your interest in ${j.company}, we have unfortunately made the tough decision to move forward in this process with other candidates. Thank you for your time.</p></div>` : ""}
+      ${rejected ? (a.jobId === NORTHSTAR_JOB_ID
+        ? `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>
+        <p>We have an update on your application for the ${j.title} position.</p>
+        <button class="btn pdf-btn" data-pdf="${GENERIC_REJECTION_PDF}" data-title="Application update: ${j.company}">View rejection letter (PDF)</button></div>`
+        : `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>
+        <p>Thank you for your interest in ${j.company}. This year, we had many qualified and talented applicants. While we appreciate your interest in ${j.company}, we have unfortunately made the tough decision to move forward in this process with other candidates. Thank you for your time.</p></div>`) : ""}
       ${a.detail ? `<div class="msg-box ${status === "Expired" ? "expired" : "info"}"><p>${a.detail}</p></div>` : ""}`;
-    if (isUser) row.querySelector("button").addEventListener("click", () => {
+    bindPdfButtons(row);
+    if (isUser) row.querySelector(".app-side button").addEventListener("click", () => {
       userApps = userApps.filter((x) => x !== a);
       save(); renderApplications(); renderList(); renderDetail();
       if (window.refreshImproved) refreshImproved();
@@ -239,7 +250,7 @@ function openApply(j) {
     if (window.refreshImproved) refreshImproved();
   });
 }
-function closeModal() { $("modal").classList.add("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); $("modal").querySelector(".modal-box").classList.remove("wide"); }
 $("modal-close").addEventListener("click", closeModal);
 $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) closeModal(); });
 

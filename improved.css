@@ -87,3 +87,8 @@ body.improved .modal-box input:focus, body.improved .modal-box textarea:focus { 
 body.improved .success .check { color: var(--g); }
 
 @media (max-width: 800px) { .fit-cols, .fb-cols { grid-template-columns: 1fr; } }
+body.improved .avatar { background: var(--p); }
+body.improved .profile-btn { background: rgba(255,255,255,.14); }
+body.improved .profile-opt.active { background: var(--p-light); }
+body.improved .profile-opt .tick { color: var(--p); }
+body.improved .profile-resume.btn.primary { background: var(--p); border-color: var(--p); }

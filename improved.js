@@ -29,7 +29,8 @@ const JOB_SKILLS = {
   15: [["HR Knowledge", 2], ["Communication", 3], ["Attention to Detail", 2], ["Project Management", 1]],
   16: [["Accounting", 3], ["Excel", 3], ["Financial Modeling", 2], ["Attention to Detail", 3]],
   17: [["Customer Service", 3], ["Leadership", 2], ["Communication", 3], ["Project Management", 1]],
-  18: [["Accounting", 3], ["Data Analysis", 2], ["Attention to Detail", 3], ["Excel", 2]]
+  18: [["Accounting", 3], ["Data Analysis", 2], ["Attention to Detail", 3], ["Excel", 2]],
+  19: [["Marketing Analytics", 2], ["Communication", 3], ["Presentation", 2], ["Project Management", 2]]
 };
 
 const ADVICE = {
@@ -101,6 +102,19 @@ const FEEDBACK = {
                  { tag: "Professional certifications", text: "Show progress toward CPA eligibility, such as exam registration." }] },
   15: { good: [], improve: [{ tag: "Application timing", text: "This application received no recruiter review before it expired. Applying within the first week of a posting greatly improves response rates." }] }
 };
+
+// Builds the rejection message as a natural-language letter that weaves in the recruiter feedback
+function rejectionLetter(j, fb) {
+  const paras = [
+    `Dear Applicant,`,
+    `Thank you for your interest in the ${j.title} role at ${j.company}. This year, we had many qualified and talented applicants, and after careful consideration we have made the difficult decision to move forward with other candidates.`
+  ];
+  if (fb && fb.good.length) paras.push(`We want you to know what stood out to us. ${fb.good.map((g) => g.text).join(" ")}`);
+  if (fb && fb.improve.length) paras.push(`Looking ahead, here is what we would encourage you to work on. ${fb.improve.map((g) => g.text).join(" ")}`);
+  paras.push(`We appreciate the time you invested in applying and encourage you to apply again in the future.`);
+  paras.push(`Sincerely,<br>The ${j.company} Recruiting Team`);
+  return paras.map((t) => `<p>${t}</p>`).join("");
+}
 
 const TAG_ACTIONS = {
   "Financial modeling depth": "Build a full three-statement, DCF and LBO model and be ready to walk through it.",
@@ -177,11 +191,15 @@ IMPROVED_ROOT.innerHTML = `
   $("i-category").appendChild(o);
 });
 
+function iRenderProfile() {
 $("i-profile-strip").innerHTML =
-  `<div class="profile-inner"><strong>Your profile:</strong> ` +
+  `<div class="profile-inner"><strong>${currentCandidate().name}'s profile:</strong> <button class="btn resume-btn" id="i-view-resume">View resume</button> ` +
   Object.entries(PROFILE).sort((a, b) => b[1] - a[1])
     .map(([s, l]) => `<span class="chip l${l}">${s} &middot; ${LEVELS[l]}</span>`).join("") +
   `<span class="profile-note">Fit scores compare these skills to each job's requirements.</span></div>`;
+$("i-view-resume").addEventListener("click", viewResume);
+}
+iRenderProfile();
 
 // ---------- Job board ----------
 function iSearch() {
@@ -281,7 +299,9 @@ function iSortedApps() {
     "name-asc": byName, "name-desc": (a, b) => byName(b, a),
     "status": (a, b) => rank(a) - rank(b) || time(b) - time(a)
   };
-  return allApps().sort(sorts[$("i-app-sort").value]);
+  // Demo: the Northstar Creative application is always pinned to the top
+  const pin = (a) => (a.jobId === NORTHSTAR_JOB_ID ? 0 : 1);
+  return allApps().sort((a, b) => pin(a) - pin(b) || sorts[$("i-app-sort").value](a, b));
 }
 $("i-app-sort").addEventListener("change", () => iRenderApps());
 
@@ -296,7 +316,8 @@ function iRenderApps() {
     const rejected = status === "Rejected";
     const isUser = userApps.includes(a);
     const cls = rejected ? "rejected" : status === "Expired" ? "expired" : status === "Submitted" ? "submitted" : "progress";
-    const fb = FEEDBACK[a.jobId];
+    const northstar = a.jobId === NORTHSTAR_JOB_ID;
+    const fb = rejected ? feedbackFor(a.jobId, FEEDBACK[a.jobId]) : null;
     const row = document.createElement("div");
     row.className = "app-row";
     row.innerHTML = `
@@ -304,16 +325,19 @@ function iRenderApps() {
         <div><strong>${j.title}</strong><div class="meta">${j.company} &middot; ${j.location} &middot; Applied ${a.date}</div></div>
         <div class="app-side"><span class="status ${cls}">${status}</span>${isUser ? '<button class="btn">Withdraw</button>' : ""}</div>
       </div>
-      ${rejected ? `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>
-        <p>Thank you for your interest in ${j.company}. This year, we had many qualified and talented applicants. While we appreciate your interest in ${j.company}, we have unfortunately made the tough decision to move forward in this process with other candidates. Thank you for your time.</p></div>` : ""}
+      ${rejected ? `<div class="msg-box"><div class="msg-head">Message from ${j.company}</div>${northstar
+        ? `<p>Dear ${currentCandidate().name.split(" ")[0]}, thank you for interviewing with us. We have written up personal feedback on your application.</p>
+        <button class="btn primary pdf-btn" data-pdf="${currentCandidate().feedbackPdf}" data-title="Personalized feedback: ${j.company}">View feedback letter (PDF)</button>`
+        : rejectionLetter(j, FEEDBACK[a.jobId])}</div>` : ""}
       ${a.detail ? `<div class="msg-box ${status === "Expired" ? "expired" : "info"}"><p>${a.detail}</p></div>` : ""}
       ${fb ? `<div class="feedback">
-        <div class="msg-head">Recruiter feedback</div>
+        <div class="msg-head">Recruiter feedback summary</div>
         <div class="fb-cols">
-          ${fb.good.length ? `<div class="fb-col good"><h4>What went well</h4><ul>${fb.good.map((g) => `<li><strong>${g.tag}.</strong> ${g.text}</li>`).join("")}</ul></div>` : ""}
-          ${fb.improve.length ? `<div class="fb-col bad"><h4>${status === "Expired" ? "What happened" : "What to improve"}</h4><ul>${fb.improve.map((g) => `<li><strong>${g.tag}.</strong> ${g.text}</li>`).join("")}</ul></div>` : ""}
-        </div></div>` : isUser ? `<div class="feedback"><div class="msg-head">Recruiter feedback</div><p class="meta">Feedback will appear here once a recruiter reviews your application.</p></div>` : ""}`;
-    if (isUser) row.querySelector("button").addEventListener("click", () => {
+          ${fb.good.length ? `<div class="fb-col good"><h4>What went well</h4><ul>${fb.good.map((g) => `<li><strong>${g.tag}${g.text ? "." : ""}</strong> ${g.text}</li>`).join("")}</ul></div>` : ""}
+          ${fb.improve.length ? `<div class="fb-col bad"><h4>${status === "Expired" ? "What happened" : "What to improve"}</h4><ul>${fb.improve.map((g) => `<li><strong>${g.tag}.</strong> ${g.text}${g.action ? `<div class="next-step"><strong>Next step:</strong> ${g.action}</div>` : ""}</li>`).join("")}</ul></div>` : ""}
+        </div></div>` : ""}`;
+    bindPdfButtons(row);
+    if (isUser) row.querySelector(".app-side button").addEventListener("click", () => {
       const i = userApps.indexOf(a);
       if (i > -1) userApps.splice(i, 1);
       save(); refreshAll();
@@ -330,8 +354,9 @@ function iRenderSummary() {
     const m = {};
     rejected.forEach((a) => {
       const company = JOBS.find((x) => x.id === a.jobId).company;
-      ((FEEDBACK[a.jobId] || {})[key] || []).forEach((it) => {
-        (m[it.tag] = m[it.tag] || { tag: it.tag, companies: [] }).companies.push(company);
+      (((feedbackFor(a.jobId, FEEDBACK[a.jobId])) || {})[key] || []).forEach((it) => {
+        const e = (m[it.tag] = m[it.tag] || { tag: it.tag, companies: [], action: it.action });
+        e.companies.push(company);
       });
     });
     return Object.values(m).sort((x, y) => y.companies.length - x.companies.length || x.tag.localeCompare(y.tag));
@@ -348,7 +373,7 @@ function iRenderSummary() {
     <p class="meta">Patterns across your ${rejected.length} rejected applications (${rejected.map((a) => JOBS.find((x) => x.id === a.jobId).company).join(", ")}).</p>
     <div class="fb-cols">
       <div class="fb-col good"><h4>Consistent strengths</h4><ul>${strengths.map((x) => item(x)).join("")}</ul></div>
-      <div class="fb-col bad"><h4>Top areas to improve</h4><ul>${improvements.map((x) => item(x, TAG_ACTIONS[x.tag])).join("")}</ul></div>
+      <div class="fb-col bad"><h4>Top areas to improve</h4><ul>${improvements.map((x) => item(x, x.action || TAG_ACTIONS[x.tag])).join("")}</ul></div>
     </div>
     <div class="maximize"><strong>Your next step</strong><p>Recruiters keep praising your ${strengths.slice(0, 2).map((x) => x.tag.toLowerCase()).join(" and ")}. The fastest way to turn rejections into offers is to fix ${improvements.slice(0, 2).map((x) => x.tag.toLowerCase()).join(" and ")} before your next application.</p></div>`;
   $("i-summary-close").addEventListener("click", () => $("i-summary").classList.add("hidden"));
@@ -371,7 +396,7 @@ $("i-link-home").addEventListener("click", (e) => { e.preventDefault(); iShowPag
 $("i-link-apps").addEventListener("click", (e) => { e.preventDefault(); iShowPage("apps"); });
 
 // Called by app.js after any application change
-function refreshImproved() { iRenderList(); iRenderDetail(); iRenderApps(); }
+function refreshImproved() { iRenderProfile(); iRenderList(); iRenderDetail(); iRenderApps(); }
 function refreshAll() { refreshImproved(); renderList(); renderDetail(); renderApplications(); }
 
 iSearch();
